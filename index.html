@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Калькулятор блинов</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face{
+      font-family: "MoskvichSans";
+      src: url("MoskvichSans-Regular.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* Бренд-цвет (оранжевый) */
+      --brand: rgb(228, 70, 33);
+      --radius: 12px;
+      --font: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    /* ☀️ СВЕТЛАЯ ТЕМА (Чистая, белая, без градиентов) */
+    :root {
+      --page-bg: #ffffff;             
+      --card-bg: #f8f8f8;             
+      --text: #1a1a1a;
+      --text-muted: #6e6e6e;
+      --line: #e0e0e0;                
+      --input-bg: #ffffff;
+      --input-border: #d1d1d1;
+      --shadow: none;                 
+      
+      --header-bg: rgba(228, 70, 33, 0.1); 
+      --header-text: #bd3212;
+    }
+
+    /* 🌙 ТЁМНАЯ ТЕМА (Для системного ночного режима) */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page-bg: #121212;
+        --card-bg: #1e1e1e;
+        --text: #f0f0f0;
+        --text-muted: #999;
+        --line: #333;
+        --input-bg: #2c2c2c;
+        --input-border: #444;
+        --shadow: 0 4px 12px rgba(0,0,0,0.3);
+
+        --header-bg: rgba(228, 70, 33, 0.25);
+        --header-text: #ffded6;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--page-bg);
+      color: var(--text);
+      padding: 30px 20px;
+      min-height: 100vh;
+      transition: background 0.3s ease;
+    }
+
+    .wrap { max-width: 900px; margin: 0 auto; }
+    
+    .header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line); 
+    }
+    
+    h1, h2 {
+      font-family: "MoskvichSans", "Montserrat", sans-serif;
+      margin: 0;
+      font-weight: 700;
+    }
+    h1 { font-size: 26px; line-height: 1.2; margin-bottom: 6px; }
+    
+    .subtitle { color: var(--text-muted); font-size: 14px; }
+    
+    .badge {
+      display: inline-block;
+      color: var(--brand);
+      background: rgba(228, 70, 33, 0.08);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr; 
+      gap: 30px;
+    }
+    @media (max-width: 768px){ .grid { grid-template-columns: 1fr; gap: 20px; } }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    
+    .card h2 { margin-bottom: 20px; font-size: 18px; }
+    
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 500px){ .row { grid-template-columns: 1fr; } }
+    
+    label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 500;}
+    
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+    input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(228, 70, 33, 0.15);
+    }
+    
+    .actions { display: flex; gap: 12px; margin-top: 24px; }
+    
+    button {
+      border: 1px solid transparent;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+    
+    button#resetBtn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text-muted);
+    }
+    button#resetBtn:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--brand);
+      color: #fff;
+    }
+    button.primary:hover {
+      opacity: 0.9;
+    }
+    
+    table { width: 100%; border-collapse: collapse; }
+    
+    td {
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    tr:last-child td { border-bottom: none; }
+    td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+    
+    .section-row td {
+        background: transparent;
+        color: var(--header-text);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        padding-top: 20px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--line);
+    }
+    tr.section-row:first-child td { padding-top: 0; }
+
+    .note {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #856404;
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+    }
+    @media (prefers-color-scheme: dark) {
+      .note { background: rgba(255, 193, 7, 0.15); color: #ffca2c; border-color: rgba(255, 193, 7, 0.2); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Калькулятор блинов</h1>
+        <div class="subtitle">Укажите количество — ингредиенты пересчитаются</div>
+      </div>
+      <div class="badge">3 шт / чел</div>
+    </div>
+
+    <div class="grid">
+      <!-- Блок Ввода -->
+      <div class="card">
+        <h2>Сколько готовим?</h2>
+        <div class="row">
+          <div>
+            <label for="pancakes">Блинов (шт)</label>
+            <input id="pancakes" type="number" min="1" step="1" value="15" />
+          </div>
+          <div>
+            <label for="people">Людей (персон)</label>
+            <input id="people" type="number" min="1" step="1" placeholder="5" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="copyBtn">Скопировать</button>
+          <button id="resetBtn">Сброс</button>
+        </div>
+
+        <div class="note" id="roundingHint" style="display:none;">
+          <b>Совет:</b> Яйца указаны в граммах для точности. Округляйте до целых: 1 крупное яйцо ≈ 60 г.
+        </div>
+      </div>
+
+      <!-- Блок Результата -->
+      <div class="card">
+        <table aria-label="Ингредиенты">
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // === ЛОГИКА ===
+  const BASE_PANCAKES = 15;
+  
+  const BASE = [
+    { isHeader: true, name: "Тесто" },
+    { name: "Молоко 35°C", grams: 250, unit: "г" },
+    { name: "Пиво светлое", grams: 250, unit: "г" },
+    { name: "Яйца (2 крупных)", grams: 120, unit: "г" },
+    { name: "Сахар", grams: 40, unit: "г" },
+    { name: "Соль", grams: 5, unit: "г" },
+    { name: "Мука", grams: 180, unit: "г" }, 
+    { name: "Сода", grams: 5, unit: "г" },
+    { name: "Масло растит.", grams: 50, unit: "г" },
+
+    { isHeader: true, name: "Для украшения" },
+    { name: "Колбаса чоризо", grams: 100, unit: "г" },
+    { name: "Сыр творожный", grams: 200, unit: "г" },
+    { name: "Сливки 20%", grams: 100, unit: "г" },
+    { name: "Микрозелень", grams: 0, unit: "по вкусу" },
+  ];
+
+  const pancakesInput = document.getElementById("pancakes");
+  const peopleInput = document.getElementById("people");
+  const tbody = document.getElementById("tbody");
+  const roundingHint = document.getElementById("roundingHint");
+
+  function round1(x){ return Math.round(x * 10) / 10; }
+
+  function render(n){
+    const N = Math.max(1, Math.round(Number(n) || 1));
+    const K = N / BASE_PANCAKES;
+
+    tbody.innerHTML = "";
+    
+    BASE.forEach(item => {
+      const tr = document.createElement("tr");
+
+      if (item.isHeader) {
+        tr.className = "section-row";
+        tr.innerHTML = `<td colspan="2">${item.name}</td>`;
+      } else {
+        let qtyDisplay = item.unit;
+        if (item.grams > 0) {
+          const qty = round1(item.grams * K);
+          qtyDisplay = `${qty} ${item.unit}`;
+        }
+        tr.innerHTML = `<td>${item.name}</td><td>${qtyDisplay}</td>`;
+      }
+      tbody.appendChild(tr);
+    });
+
+    roundingHint.style.display = (N % 15 !== 0) ? "block" : "none";
+  }
+
+  function syncFromPeople(){
+    const p = Number(peopleInput.value);
+    if (!p || p < 1) return;
+    const N = Math.round(p * 3);
+    pancakesInput.value = N;
+    render(N);
+  }
+
+  function syncFromPancakes(){
+    const N = Number(pancakesInput.value);
+    if (!N || N < 1) return;
+    
+    // Считаем людей и ОКРУГЛЯЕМ (Math.round) до целого
+    const people = Math.round(N / 3);
+    // Если блинов совсем мало (1-2), пишем "≈ 1", чтобы не было 0
+    const displayPeople = people < 1 ? 1 : people;
+
+    peopleInput.placeholder = `≈ ${displayPeople}`;
+    render(N);
+  }
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    pancakesInput.value = BASE_PANCAKES;
+    peopleInput.value = "";
+    peopleInput.placeholder = "";
+    render(BASE_PANCAKES);
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const N = Math.max(1, Math.round(Number(pancakesInput.value) || 1));
+    const K = N / BASE_PANCAKES;
+    const lines = [`Блины на пиве (${N} шт):`];
+    
+    BASE.forEach(item => {
+      if (item.isHeader) lines.push(`\n[${item.name}]`);
+      else {
+        const val = item.grams > 0 ? `${round1(item.grams * K)} ${item.unit}` : item.unit;
+        lines.push(`- ${item.name}: ${val}`);
+      }
+    });
+
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      const btn = document.getElementById("copyBtn");
+      const old = btn.textContent;
+      btn.textContent = "Скопировано!";
+      setTimeout(()=> btn.textContent = old, 1500);
+    } catch(e){}
+  });
+
+  pancakesInput.addEventListener("input", syncFromPancakes);
+  peopleInput.addEventListener("input", syncFromPeople);
+
+  syncFromPancakes();
+</script>
+</body>
+</html>
